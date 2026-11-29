@@ -1,193 +1,196 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { IGMark } from "./IGMark";
+import { ThemeToggle } from "./ThemeToggle";
+import { scrollToElement, scrollToTop } from "../lib/motion";
+
+const navLinks = [
+  { name: "Work", id: "projects" },
+  { name: "Process", id: "process" },
+  { name: "Services", id: "services" },
+  { name: "About", id: "about" },
+  { name: "Contact", id: "contact" },
+];
 
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navLinks = [
-    { name: "Work",     id: "projects" },
-    { name: "Process",  id: "process"  },
-    { name: "Services", id: "services" },
-    { name: "About",    id: "about"    },
-    { name: "Contact",  id: "contact"  },
-  ];
+  useEffect(() => {
+    const sections = navLinks
+      .map((link) => document.getElementById(link.id))
+      .filter((section): section is HTMLElement => Boolean(section));
 
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActiveSection(visible.target.id);
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: [0, 0.1, 0.5] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = "hidden";
+    const focusFrame = requestAnimationFrame(() => menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = menuRef.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])");
+      if (!focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, [mobileMenuOpen]);
+
+  const goTo = (id: string) => {
     setMobileMenuOpen(false);
+    window.setTimeout(() => scrollToElement(`#${id}`), mobileMenuOpen ? 180 : 0);
   };
 
   return (
     <>
-      {/* ── Floating nav wrapper ── */}
       <motion.div
-        initial={{ y: -64, opacity: 0 }}
+        initial={{ y: -72, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.55, ease: [0.215, 0.61, 0.355, 1] }}
-        className="fixed top-0 left-0 right-0 z-[100] flex justify-center px-4 pt-4"
+        transition={{ duration: 0.7, delay: 0.12, ease: [0.2, 0.75, 0.2, 1] }}
+        className="fixed inset-x-0 top-0 z-[120] flex justify-center px-3 pt-3 sm:px-4 sm:pt-4"
       >
-        {/* ── The capsule container ── */}
         <div
-          className={`w-full max-w-5xl flex items-center justify-between gap-4 px-3 py-2 rounded-full transition-all duration-500 ${
-            scrolled ? "shadow-lg shadow-black/40" : ""
+          className={`glass-nav flex w-full max-w-[1220px] items-center justify-between gap-3 rounded-full p-2 pl-3 transition-shadow duration-500 sm:pl-4 ${
+            scrolled ? "shadow-2xl" : ""
           }`}
-          style={{
-            background: "rgba(28, 26, 24, 0.90)",
-            backdropFilter: "blur(18px) saturate(1.5)",
-            WebkitBackdropFilter: "blur(18px) saturate(1.5)",
-            border: "1px solid rgba(255,255,255,0.08)",
-            boxShadow: scrolled
-              ? "0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06)"
-              : "0 2px 16px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.05)",
-          }}
         >
-          {/* ── Logo ── */}
-          <motion.button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
-            aria-label="Back to top"
-            className="flex items-center gap-2.5 pl-1 select-none shrink-0"
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="flex shrink-0 items-center gap-2.5 rounded-full text-left"
+            aria-label="Goodness Iyamah, back to top"
           >
-            {/* IG monogram badge — clean SVG mark */}
-            <div
-              className="relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
-              style={{
-                background: "linear-gradient(135deg, rgba(207,97,40,0.18) 0%, rgba(207,97,40,0.06) 100%)",
-                border: "1px solid rgba(207,97,40,0.35)",
-                boxShadow: "0 0 12px rgba(207,97,40,0.15), inset 0 1px 0 rgba(255,255,255,0.08)",
-              }}
-            >
-              {/* Inline SVG IG mark — clean geometric letterforms */}
-              <svg width="22" height="18" viewBox="0 0 22 18" fill="none" aria-hidden="true">
-                {/* I — clean vertical bar */}
-                <rect x="0" y="0" width="3.5" height="18" rx="1.5" fill="#CF6128"/>
-                {/* G — arc open on right with crossbar */}
-                <path
-                  d="M 8 0 A 9 9 0 0 0 8 18"
-                  stroke="#CF6128"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                {/* G crossbar */}
-                <rect x="12.5" y="7.5" width="7" height="3" rx="1.25" fill="#CF6128"/>
-                {/* G descender */}
-                <rect x="16" y="9.5" width="3.5" height="5.5" rx="1.25" fill="#CF6128"/>
-                {/* Accent dot — fine detail */}
-                <circle cx="1.75" cy="16.5" r="0" fill="#E07840"/>
-              </svg>
-              {/* Prism sheen overlay */}
-              <div
-                className="absolute inset-x-0 top-0 h-px"
-                style={{
-                  background: "linear-gradient(90deg, transparent 0%, rgba(240,160,112,0.7) 50%, transparent 100%)",
-                }}
-              />
-            </div>
-
-            {/* Wordmark — hide on small screens */}
-            <div className="hidden sm:flex flex-col leading-none gap-0.5">
-              <span className="font-space-grotesk font-bold text-[13px] text-[var(--text-primary)] tracking-tight leading-none">
+            <span className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--rim-faint)] bg-[var(--rim-faint)]">
+              <IGMark className="h-5 w-7" />
+            </span>
+            <span className="hidden leading-none sm:block">
+              <span className="block font-display text-[13px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
                 Goodness Iyamah
               </span>
-              <span className="text-[9px] font-jetbrains uppercase tracking-[0.14em] text-[var(--text-dim)]">
+              <span className="mt-1 block font-mono text-[8px] uppercase tracking-[0.15em] text-[var(--text-dim)]">
                 Full Stack · Web3
               </span>
-            </div>
-          </motion.button>
+            </span>
+          </button>
 
-          {/* ── Desktop nav links ── */}
-          <div className="hidden md:flex items-center gap-1">
+          <nav className="hidden items-center gap-0.5 md:flex" aria-label="Primary navigation">
             {navLinks.map((link) => (
               <button
                 key={link.id}
-                onClick={() => scrollToSection(link.id)}
-                className="nav-link px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-[0.10em] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[rgba(255,255,255,0.05)] transition-all duration-200 font-dm-sans"
+                type="button"
+                className="nav-link"
+                onClick={() => goTo(link.id)}
+                aria-current={activeSection === link.id ? "true" : undefined}
               >
                 {link.name}
               </button>
             ))}
-          </div>
+          </nav>
 
-          {/* ── CTA + mobile toggle ── */}
-          <div className="flex items-center gap-2 shrink-0">
-            {/* CTA button — standardized primary pill */}
-            <button
-              onClick={() => scrollToSection("contact")}
-              className="hidden md:inline-flex btn-primary px-5 py-2.5 text-[12px] uppercase tracking-[0.08em]"
-            >
-              Let's Talk
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <button type="button" className="button-primary hidden min-h-10 px-4 text-[11px] md:inline-flex" onClick={() => goTo("contact")}>
+              Let&apos;s Talk
+              <ArrowUpRight size={14} />
             </button>
-
-            {/* Mobile hamburger */}
             <button
-              className="md:hidden w-9 h-9 flex items-center justify-center rounded-full border border-[var(--border-card)] text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
+              type="button"
+              className="icon-button md:hidden"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
-              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
             </button>
           </div>
         </div>
       </motion.div>
 
-      {/* ── Mobile overlay ── */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-0 z-[99] flex flex-col items-center justify-center gap-6"
-            style={{
-              background: "rgba(28,26,24,0.97)",
-              backdropFilter: "blur(24px)",
-            }}
+            ref={menuRef}
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28 }}
+            className="mobile-menu md:hidden"
           >
-            <button
-              className="absolute top-6 right-6 w-10 h-10 flex items-center justify-center rounded-full border border-[rgba(255,255,255,0.10)] text-[var(--text-primary)]"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Close menu"
-            >
-              <X size={18} />
-            </button>
-
-            {navLinks.map((link, i) => (
+            <span className="section-label mb-6">Navigate</span>
+            {navLinks.map((link, index) => (
               <motion.button
                 key={link.id}
-                initial={{ opacity: 0, y: 20 }}
+                type="button"
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.06 }}
-                onClick={() => scrollToSection(link.id)}
-                className="nav-link font-space-grotesk font-bold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
-                style={{ fontSize: "clamp(28px, 8vw, 42px)" }}
+                transition={{ delay: index * 0.055, duration: 0.35 }}
+                className="mobile-menu-link"
+                onClick={() => goTo(link.id)}
               >
                 {link.name}
               </motion.button>
             ))}
-
             <motion.button
-              initial={{ opacity: 0, y: 20 }}
+              type="button"
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: navLinks.length * 0.06 }}
-              onClick={() => scrollToSection("contact")}
-              className="mt-4 btn-primary uppercase tracking-[0.08em]"
+              transition={{ delay: navLinks.length * 0.055, duration: 0.35 }}
+              className="button-primary mt-6"
+              onClick={() => goTo("contact")}
             >
-              Let's Talk
+              Let&apos;s Talk
+              <ArrowUpRight size={15} />
             </motion.button>
           </motion.div>
         )}

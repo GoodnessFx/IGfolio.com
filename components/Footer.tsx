@@ -1,141 +1,116 @@
-import { motion } from "framer-motion";
-import { ArrowUp } from "lucide-react";
-import { XIcon, GitHubIcon, LinkedInIcon } from "./icons/SocialIcons";
+import { useRef } from "react";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { GitHubIcon, LinkedInIcon, XIcon } from "./icons/SocialIcons";
+import { scrollToElement, scrollToTop } from "../lib/motion";
+import { Magnetic } from "./Magnetic";
 
 const navLinks = [
-  { name: "Work",     id: "projects" },
-  { name: "Process",  id: "process"  },
+  { name: "Work", id: "projects" },
+  { name: "Process", id: "process" },
   { name: "Services", id: "services" },
-  { name: "About",    id: "about"    },
-  { name: "Contact",  id: "contact"  },
+  { name: "About", id: "about" },
+  { name: "Contact", id: "contact" },
 ];
 
 const connectLinks = [
-  { name: "Email",    href: "mailto:goodnessiyamah1@gmail.com" },
-  { name: "WhatsApp", href: "https://wa.me/2348072027335"       },
-  { name: "Direct Call", href: "tel:+2348072027335"            },
-  { name: "X",        href: "https://x.com/IGoodnessIyamah",   icon: XIcon        },
-  { name: "LinkedIn", href: "https://linkedin.com/in/goodnessiyamah", icon: LinkedInIcon },
-  { name: "GitHub",   href: "https://github.com/GoodnessFx",   icon: GitHubIcon   },
+  { name: "Email", href: "mailto:goodnessiyamah1@gmail.com" },
+  { name: "WhatsApp", href: "https://wa.me/2348072027335" },
+  { name: "Direct Call", href: "tel:+2348072027335" },
+  { name: "X", href: "https://x.com/IGoodnessIyamah" },
+  { name: "LinkedIn", href: "https://linkedin.com/in/goodnessiyamah" },
+  { name: "GitHub", href: "https://github.com/GoodnessFx" },
 ];
 
-const scrollTo = (id: string) => {
-  const el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior: "smooth" });
-};
+const socialLinks = [
+  { href: "https://x.com/IGoodnessIyamah", Icon: XIcon, label: "X" },
+  { href: "https://github.com/GoodnessFx", Icon: GitHubIcon, label: "GitHub" },
+  { href: "https://linkedin.com/in/goodnessiyamah", Icon: LinkedInIcon, label: "LinkedIn" },
+];
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ["start end", "end end"],
+  });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
+  const wordmarkOpacity = useTransform(smoothProgress, [0.05, 0.72], [0.12, 1]);
+  const wordmarkGlow = useTransform(
+    smoothProgress,
+    [0.05, 0.8],
+    ["drop-shadow(0 0 6px var(--rim-faint))", "drop-shadow(0 0 34px var(--rim-strong))"],
+  );
+
   return (
-    <footer className="bg-[var(--bg-secondary)] border-t border-[rgba(255,255,255,0.05)] pt-16 pb-10">
-      <div className="max-w-7xl mx-auto px-6">
+    <footer ref={footerRef} className="footer">
+      <div className="section-shell">
+        <div className="footer-cta">
+          <div>
+            <span className="section-label">Start a conversation</span>
+            <h2 className="display-title">Let&apos;s build what&apos;s next.</h2>
+          </div>
+          <Magnetic>
+            <a className="button-primary" href="mailto:goodnessiyamah1@gmail.com?subject=Let%27s%20build%20something">
+              Email Goodness
+              <ArrowUpRight size={16} />
+            </a>
+          </Magnetic>
+        </div>
 
-        {/* Main grid */}
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-12 pb-12 border-b border-[rgba(255,255,255,0.05)]">
-
-          {/* Brand */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="space-y-4 max-w-sm"
-          >
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="font-space-grotesk font-bold text-3xl tracking-tight text-[var(--accent)]"
-              aria-label="Back to top"
-            >
+        <div className="footer-bottom">
+          <div className="footer-brand">
+            <button type="button" className="font-display text-4xl font-semibold tracking-[-0.06em]" onClick={scrollToTop} aria-label="Back to top">
               IG
             </button>
-            <p className="text-[var(--text-secondary)] font-dm-sans text-sm leading-relaxed">
+            <p>
               Full stack developer and Web3 builder from Lagos, Nigeria, building websites, SaaS products, and smart contracts.
             </p>
-            {/* Social icons row */}
-            <div className="flex items-center gap-3 pt-2">
-              {[
-                { href: "https://x.com/IGoodnessIyamah", Icon: XIcon,        label: "X"        },
-                { href: "https://github.com/GoodnessFx",  Icon: GitHubIcon,   label: "GitHub"   },
-                { href: "https://linkedin.com/in/goodnessiyamah", Icon: LinkedInIcon, label: "LinkedIn" },
-              ].map(({ href, Icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="w-8 h-8 rounded-full border border-[rgba(255,255,255,0.08)] flex items-center justify-center text-[var(--text-dim)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-all duration-200"
-                >
+            <div className="mt-6 flex gap-2">
+              {socialLinks.map(({ href, Icon, label }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="icon-button" aria-label={label}>
                   <Icon />
                 </a>
               ))}
             </div>
-          </motion.div>
+          </div>
 
-          {/* Navigate */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.08 }}
-          >
-            <p className="text-[10px] font-jetbrains uppercase tracking-[0.16em] text-[var(--accent)] mb-5">
-              Navigate
-            </p>
-            <ul className="space-y-3">
+          <div className="footer-links">
+            <h3>Navigate</h3>
+            <ul>
               {navLinks.map((link) => (
                 <li key={link.id}>
-                  <button
-                    onClick={() => scrollTo(link.id)}
-                    className="text-sm text-[var(--text-secondary)] hover:text-white transition-colors duration-200 font-dm-sans"
-                  >
-                    {link.name}
-                  </button>
+                  <button type="button" onClick={() => scrollToElement(`#${link.id}`)}>{link.name}</button>
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
 
-          {/* Connect */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.14 }}
-          >
-            <p className="text-[10px] font-jetbrains uppercase tracking-[0.16em] text-[var(--accent)] mb-5">
-              Connect
-            </p>
-            <ul className="space-y-3">
+          <div className="footer-links">
+            <h3>Connect</h3>
+            <ul>
               {connectLinks.map((link) => (
                 <li key={link.name}>
-                  <a
-                    href={link.href}
-                    target={link.href.startsWith("http") ? "_blank" : undefined}
-                    rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="text-sm text-[var(--text-secondary)] hover:text-white transition-colors duration-200 font-dm-sans"
-                  >
+                  <a href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}>
                     {link.name}
                   </a>
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
         </div>
+      </div>
 
-        {/* Bottom bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8">
-          <p className="text-xs text-[var(--text-dim)] font-dm-sans">
-            © 2026 Goodness Iyamah. All rights reserved.
-          </p>
-          <p className="text-xs text-[var(--text-dim)] font-dm-sans text-center">
-            Full stack execution. Product thinking. Web3 native.
-          </p>
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="w-9 h-9 rounded-full border border-[rgba(255,255,255,0.08)] flex items-center justify-center text-[var(--text-dim)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-all duration-200 group"
-            aria-label="Back to top"
-          >
-            <ArrowUp size={16} className="group-hover:-translate-y-0.5 transition-transform duration-200" />
+      <div className="footer-wordmark-wrap" aria-hidden="true">
+        <motion.p className="footer-wordmark" style={{ opacity: wordmarkOpacity, filter: wordmarkGlow }}>IG</motion.p>
+      </div>
+
+      <div className="section-shell">
+        <div className="footer-legal">
+          <span>© 2026 Goodness Iyamah. All rights reserved.</span>
+          <span>Full stack execution. Product thinking. Web3 native.</span>
+          <button type="button" className="icon-button !h-9 !w-9" onClick={scrollToTop} aria-label="Back to top">
+            <ArrowUp size={15} />
           </button>
         </div>
       </div>

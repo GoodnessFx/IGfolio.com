@@ -1,5 +1,7 @@
+import { useLayoutEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Search, Palette, Code2, FlaskConical, Rocket } from "lucide-react";
+import { Code2, FlaskConical, Palette, Rocket, Search } from "lucide-react";
+import { gsap, ScrollTrigger } from "../lib/motion";
 
 const steps = [
   {
@@ -59,95 +61,124 @@ const steps = [
   },
 ];
 
-// Two rows of tech pills — web2 first, web3 second
-const techRow1 = [
-  "React", "Vite", "TypeScript", "Next.js", "Node.js",
-  "Hono", "Supabase", "PostgreSQL", "Tailwind CSS", "Solidity",
-  "Foundry", "OpenZeppelin", "Viem", "wagmi", "Base L2",
+const technologies = [
+  "React",
+  "Vite",
+  "TypeScript",
+  "Next.js",
+  "Node.js",
+  "Hono",
+  "Supabase",
+  "PostgreSQL",
+  "Tailwind CSS",
+  "Solidity",
+  "Foundry",
+  "OpenZeppelin",
+  "Viem",
+  "wagmi",
+  "Base L2",
 ];
 
-const marqueeItems = (arr: string[]) => [...arr, ...arr]; // duplicate for seamless loop
-
 export function Process() {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const beamRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const timeline = timelineRef.current;
+    const beam = beamRef.current;
+    if (!timeline || !beam) return;
+
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        beam,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: timeline,
+            start: "top 68%",
+            end: "bottom 68%",
+            scrub: 0.65,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+
+      const triggers = gsap.utils.toArray<HTMLElement>(".process-step", timeline).map((step) =>
+        ScrollTrigger.create({
+          trigger: step,
+          start: "top 74%",
+          end: "top 42%",
+          onEnter: () => step.classList.add("is-lit"),
+          onLeaveBack: () => step.classList.remove("is-lit"),
+        }),
+      );
+
+      return () => triggers.forEach((trigger) => trigger.kill());
+    });
+
+    return () => media.revert();
+  }, []);
+
   return (
-    <section id="process" className="py-28 bg-[var(--bg-secondary)] overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
+    <section id="process" className="section-pad" aria-labelledby="process-title">
+      <div className="section-shell">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.55 }}
-          className="mb-6"
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.65, ease: [0.2, 0.75, 0.2, 1] }}
+          className="mb-16 max-w-4xl"
         >
-          <span className="section-label">Execution System</span>
-          <h2
-            className="font-space-grotesk font-bold text-white leading-[1.1] mb-4"
-            style={{ fontSize: "clamp(36px, 5vw, 64px)" }}
-          >
-            Modern stack.{" "}
-          <span className="text-[var(--accent)]">Real execution.</span>
+          <span className="section-label">Execution system</span>
+          <h2 id="process-title" className="section-title">
+            Modern stack. Real execution.
           </h2>
-          <p className="text-[var(--text-secondary)] font-dm-sans text-[16px] max-w-xl leading-relaxed">
+          <p className="body-copy mt-7 max-w-2xl">
             Full stack and Web3 foundations, structured into a clear build process that reduces surprises and ships on time.
           </p>
         </motion.div>
 
-        {/* Tech pill marquee rows */}
-        <div className="mb-16 space-y-3 -mx-6">
-          {/* Row 1 — web2 */}
-          <div className="flex overflow-hidden">
-            <div className="flex gap-3 animate-marquee whitespace-nowrap px-6">
-              {marqueeItems(techRow1).map((t, i) => (
-                <span
-                  key={`r1-${i}`}
-                  className="px-4 py-2 rounded-full border border-[rgba(255,255,255,0.08)] text-xs font-jetbrains text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-colors duration-200 select-none"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
+        <div className="marquee tech-marquee" aria-label="Technology stack">
+          <div className="marquee-track">
+            {[...technologies, ...technologies].map((technology, index) => (
+              <span className="marquee-item" key={`${technology}-${index}`}>{technology}</span>
+            ))}
           </div>
         </div>
 
-        {/* Steps grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-px bg-[rgba(255,255,255,0.05)] rounded-2xl overflow-hidden">
-          {steps.map((step, i) => (
-            <motion.div
-              key={step.num}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-              className="bg-[var(--bg-secondary)] p-7 flex flex-col gap-5 hover:bg-[var(--bg-card)] transition-colors duration-300 group"
-            >
-              {/* Icon + number */}
-              <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-[var(--accent-dim)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent)] group-hover:bg-[rgba(207,97,40,0.18)] transition-colors duration-300">
-                  <step.icon size={18} />
+        <div className="process-layout">
+          <div className="process-intro">
+            <span className="section-label">The method</span>
+            <p className="font-display text-[clamp(28px,3.2vw,46px)] font-medium leading-[1.12] tracking-[-0.035em] text-[var(--text-primary)]">
+              One clear path from first question to production.
+            </p>
+            <p className="body-copy mt-6 max-w-md text-[15px]">
+              Every phase has a purpose, a checkpoint, and a definition of done. No black boxes. No surprise handoffs.
+            </p>
+            <div className="mt-10 flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-dim)]">
+              <span className="h-px w-12 bg-[var(--rim-strong)]" />
+              Scroll to trace the beam
+            </div>
+          </div>
+
+          <div ref={timelineRef} className="process-timeline">
+            <div ref={beamRef} className="process-beam" aria-hidden="true" />
+            {steps.map((step) => (
+              <article className="liquid-glass process-step" key={step.num}>
+                <div className="process-step-head">
+                  <span className="process-step-icon"><step.icon size={18} /></span>
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--text-dim)]">{step.num}</span>
                 </div>
-                <span className="font-jetbrains text-[var(--text-dim)] text-xs">{step.num}</span>
-              </div>
-
-              {/* Label */}
-              <p className="font-space-grotesk font-bold text-white text-lg group-hover:text-[var(--accent)] transition-colors duration-300">
-                {step.label}
-              </p>
-
-              {/* Sub-steps */}
-              <ul className="space-y-2">
-                {step.subs.map((s, j) => (
-                  <li
-                    key={j}
-                    className="flex items-start gap-2 text-[var(--text-secondary)] text-[13px] font-dm-sans leading-snug"
-                  >
-                    <span className="text-[var(--accent)] mt-0.5 text-[10px] shrink-0">▸</span>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          ))}
+                <h3 className="card-title">{step.label}</h3>
+                <ul>
+                  {step.subs.map((sub) => <li key={sub}>{sub}</li>)}
+                </ul>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

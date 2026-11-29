@@ -1,5 +1,8 @@
-import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { scrollToElement } from "../lib/motion";
+import { Magnetic } from "./Magnetic";
+import { ScrollScene } from "./ScrollScene";
+import { SpotlightCard } from "./SpotlightCard";
 
 const services = [
   {
@@ -36,94 +39,53 @@ const services = [
 
 export function Services() {
   return (
-    <section id="services" className="py-28 bg-[var(--bg-primary)]">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.55 }}
-          className="mb-16"
-        >
-          <span className="section-label">Services</span>
-          <h2
-            className="font-space-grotesk font-bold text-white leading-[1.1]"
-            style={{ fontSize: "clamp(36px, 5vw, 64px)" }}
-          >
-            What I build.
-          </h2>
-        </motion.div>
+    <section id="services" className="section-pad" aria-labelledby="services-title">
+      <div className="section-shell">
+        <ScrollScene>
+          <div className="services-header">
+            <div>
+              <span className="section-label">Services</span>
+              <h2 id="services-title" className="section-title">What I build.</h2>
+            </div>
+            <p className="body-copy max-w-sm md:text-right">
+              Product thinking, technical depth, and production standards across every layer.
+            </p>
+          </div>
 
-        {/* Cards grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {services.map((service, i) => (
-            <motion.div
-              key={service.num}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-              className="glass-card rounded-2xl p-7 flex flex-col gap-6 group"
-            >
-              {/* Number + arrow */}
-              <div className="flex items-start justify-between">
-                <span className="font-jetbrains text-[var(--accent)] text-sm font-medium">
-                  {service.num}
-                </span>
-                <div className="w-9 h-9 rounded-full border border-[rgba(255,255,255,0.08)] flex items-center justify-center text-[var(--text-dim)] group-hover:border-[var(--accent-border)] group-hover:text-[var(--accent)] transition-all duration-300">
-                  <ArrowUpRight size={16} />
+          <div className="services-grid">
+            {services.map((service, index) => (
+              <SpotlightCard key={service.num} className="service-card" delay={index * 0.06}>
+                <div className="service-card-top">
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--text-dim)]">{service.num}</span>
+                  <span className="icon-button !h-9 !w-9"><ArrowUpRight size={15} /></span>
                 </div>
-              </div>
+                <div>
+                  <h3 className="card-title">{service.title}</h3>
+                  <p>{service.desc}</p>
+                </div>
+                <div className="service-tags">
+                  {service.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}
+                </div>
+              </SpotlightCard>
+            ))}
 
-              {/* Title + desc */}
-              <div className="flex-1 space-y-3">
-                <h3 className="font-space-grotesk font-bold text-white text-xl leading-tight group-hover:text-[var(--accent)] transition-colors duration-300">
-                  {service.title}
-                </h3>
-                <p className="text-[var(--text-secondary)] font-dm-sans text-[14px] leading-relaxed">
-                  {service.desc}
+            <SpotlightCard className="service-card service-cta" delay={services.length * 0.06}>
+              <div>
+                <span className="section-label">Beyond the brief</span>
+                <h3 className="card-title">Have something specific in mind?</h3>
+                <p className="mt-4">
+                  If your project doesn&apos;t fit a category, let&apos;s talk. Most interesting work doesn&apos;t.
                 </p>
               </div>
-
-              {/* Tags */}
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-[rgba(255,255,255,0.04)]">
-                {service.tags.map((tag) => (
-                  <span key={tag} className="tag-pill text-[11px]">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          ))}
-
-          {/* CTA card */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.5, delay: services.length * 0.08 }}
-            className="rounded-2xl p-7 flex flex-col items-start justify-between gap-6 border border-solid border-[rgba(207,97,40,0.30)] bg-[rgba(207,97,40,0.03)] hover:border-[rgba(207,97,40,0.50)] transition-all duration-300 group"
-          >
-            <div className="space-y-3">
-              <p className="font-space-grotesk font-bold text-white text-xl leading-tight">
-                Have something specific in mind?
-              </p>
-              <p className="text-[var(--text-secondary)] font-dm-sans text-[14px] leading-relaxed">
-                If your project doesn't fit a category, let's talk. Most interesting work doesn't.
-              </p>
-            </div>
-            <button
-              onClick={() =>
-                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
-              }
-              className="btn-primary text-sm"
-            >
-              Let's Talk
-              <ArrowUpRight size={15} />
-            </button>
-          </motion.div>
-        </div>
+              <Magnetic>
+                <button type="button" className="button-primary" onClick={() => scrollToElement("#contact")}>
+                  Let&apos;s Talk
+                  <ArrowUpRight size={15} />
+                </button>
+              </Magnetic>
+            </SpotlightCard>
+          </div>
+        </ScrollScene>
       </div>
     </section>
   );

@@ -1,7 +1,6 @@
 export interface Project {
   name: string;
   category: string;
-  gradient: string;
   desc: string;
   tags: string[];
   section: "website" | "web3" | "other" | "github";
@@ -18,7 +17,6 @@ export const topFourProjects: Project[] = [
   {
     name: "Growth Network",
     category: "COMMUNITY · PLATFORM",
-    gradient: "linear-gradient(135deg, #2d261e 0%, #120e0a 100%)",
     desc: "Operating system for small business growth — one platform combining software, design, automation, and operations. Client dashboard with live project tracking, social media scheduling, growth analytics, and CRM. Built on Supabase with row-level security and full multi-tenant isolation.",
     tags: ["React", "TypeScript", "Supabase", "PostgreSQL", "OAuth"],
     liveUrl: "https://growth-network.pxxlspace.cv/",
@@ -29,7 +27,6 @@ export const topFourProjects: Project[] = [
   {
     name: "ChainCodeCamp",
     category: "WEB3 · EDUCATION",
-    gradient: "linear-gradient(135deg, #0f172a 0%, #020617 100%)",
     desc: "Smart contract security education platform built around a 10-section audit training curriculum, structured after Cyfrin-style, hands-on EVM security teaching. Covers EVM internals, Solidity mastery, Yul/assembly, Foundry testing, and protocol security end to end.",
     tags: ["Next.js", "Supabase", "MDX", "Solidity", "Foundry"],
     githubUrl: "https://github.com/GoodnessFx/ChainCodeCamp",
@@ -41,7 +38,6 @@ export const topFourProjects: Project[] = [
   {
     name: "BuySmart Procurement",
     category: "CLIENT · PROCUREMENT",
-    gradient: "linear-gradient(135deg, #193240 0%, #091720 100%)",
     desc: "Website and digital growth system for a Lagos procurement and logistics company. Built around a certification and proof-of-work angle that shortened the buyer decision cycle — organic traffic to direct inquiry.",
     tags: ["React", "Vite", "Tailwind CSS", "SEO"],
     liveUrl: "https://buysmartprocurement.com/",
@@ -52,7 +48,6 @@ export const topFourProjects: Project[] = [
   {
     name: "Prof. R.I.S. Agbede Foundation",
     category: "NONPROFIT · DONATION PLATFORM",
-    gradient: "linear-gradient(135deg, #0f4c5c 0%, #06232a 100%)",
     desc: "Non-profit website with integrated donation flows across Paystack, Flutterwave, and crypto rails — giving the foundation a single trusted place to receive support from NGN, USD, and crypto donors worldwide.",
     tags: ["React", "TypeScript", "Paystack", "Flutterwave", "Crypto Wallet"],
     githubUrl: "https://github.com/GoodnessFx/Professor-R.I.S-Agbede-Foundation",
@@ -68,7 +63,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "DABZ Global",
     category: "E-COMMERCE · GADGETS",
-    gradient: "linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%)",
     desc: "Conversion-focused gadget storefront built for rapid product discovery, interactive cart flow, and WhatsApp-first checkout for a live retail business.",
     tags: ["React", "Vite", "Tailwind CSS", "WhatsApp Commerce"],
     githubUrl: "https://github.com/GoodnessFx/DABZ-GLOBAL",
@@ -80,7 +74,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "Blindy Choice",
     category: "INTERACTIVE · DECISION FLOW",
-    gradient: "linear-gradient(135deg, #4a1d6d 0%, #1b0a2a 100%)",
     desc: "Interactive recommendation and curated decision engine offering dynamic preference matching, smooth filter flows, and personalized choice selections.",
     tags: ["React", "TypeScript", "Tailwind CSS", "Interactive UI"],
     section: "website",
@@ -90,7 +83,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "Souledia",
     category: "CREATIVE MEDIA · AGENCY",
-    gradient: "linear-gradient(135deg, #5c2419 0%, #200a07 100%)",
     desc: "Digital media and creative production studio platform engineered for bold visual storytelling, client portfolio showcases, and high-conversion enquiries.",
     tags: ["React", "Vite", "Tailwind CSS", "Framer Motion"],
     section: "website",
@@ -100,7 +92,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "Affordable One Stop Cars",
     category: "AUTOMOTIVE · MARKETPLACE",
-    gradient: "linear-gradient(135deg, #1b3a5c 0%, #091a2e 100%)",
     desc: "All-in-one automotive marketplace and vehicle inventory platform built for streamlined browsing, instant test-drive scheduling, and direct buyer inquiries.",
     tags: ["React", "TypeScript", "Tailwind CSS", "Automotive Portal"],
     section: "website",
@@ -110,7 +101,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "Arrisitao App",
     category: "MOBILE APP · ON-DEMAND",
-    gradient: "linear-gradient(135deg, #18283a 0%, #09121a 100%)",
     desc: "Mobile-first on-demand service and lifestyle booking application featuring real-time provider discovery, calendar syncing, and in-app checkout.",
     tags: ["React Native", "TypeScript", "Tailwind CSS", "PWA"],
     section: "other",
@@ -120,7 +110,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "EasyOwn",
     category: "FINTECH · RENT-TO-OWN",
-    gradient: "linear-gradient(135deg, #2a1f14 0%, #110c07 100%)",
     desc: "Fintech platform for flexible vehicle and asset financing, automating micro-installment tracking, lease agreements, and transparent ownership transfers.",
     tags: ["React", "TypeScript", "Node.js", "Payment Escrow"],
     section: "other",
@@ -130,7 +119,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "Export Trade Africa",
     category: "CLIENT · GLOBAL TRADE",
-    gradient: "linear-gradient(135deg, #114b3a 0%, #081710 100%)",
     desc: "Trade and commodity platform highlighting agricultural and mineral export opportunities across Africa with clear lead-capture workflows.",
     tags: ["React", "Vite", "Tailwind CSS", "MUI"],
     githubUrl: "https://github.com/GoodnessFx/Export-trade",
@@ -142,7 +130,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "Sahn Plumbing",
     category: "CLIENT · EMERGENCY SERVICES",
-    gradient: "linear-gradient(135deg, #0d3b66 0%, #071a2c 100%)",
     desc: "Service business website focused on rapid emergency contact, trust-building testimonials, and immediate quotation requests for clients.",
     tags: ["React", "Vite", "Tailwind CSS", "MUI"],
     githubUrl: "https://github.com/GoodnessFx/Sah-Dams-Plumbing-Solution",
@@ -154,7 +141,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "365 Fashion for Africa",
     category: "LUXURY FASHION · BRAND",
-    gradient: "linear-gradient(135deg, #5c3520 0%, #1b0f08 100%)",
     desc: "Luxury African fashion brand website built to showcase bespoke collections, runway lookbooks, and high-end editorial brand identity with responsive design.",
     tags: ["React", "TypeScript", "Vite", "Tailwind CSS"],
     githubUrl: "https://github.com/GoodnessFx/365-Fashion-for-Africa-",
@@ -166,7 +152,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "Drip Community",
     category: "COMMUNITY · SOCIAL PRODUCT",
-    gradient: "linear-gradient(135deg, #10303a 0%, #071419 100%)",
     desc: "Community-driven product site featuring responsive social feeds, interactive discussion hubs, and real-time Supabase cloud database backend.",
     tags: ["React", "Vite", "Tailwind CSS", "Supabase"],
     githubUrl: "https://github.com/GoodnessFx/Drip-Community",
@@ -178,7 +163,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "VIBRANIUM",
     category: "WEB3 · AUTONOMOUS SECURITY",
-    gradient: "linear-gradient(135deg, #1e1b4b 0%, #0a0a0a 100%)",
     desc: "Autonomous smart contract guardian monitoring mempools for malicious exploits and executing emergency pauses on vulnerable protocol code.",
     tags: ["Solidity", "Next.js 14", "GPT-4o", "BullMQ", "Prisma"],
     githubUrl: "https://github.com/GoodnessFx/VIBRRANIUM",
@@ -190,7 +174,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "SHERLOCK",
     category: "AI · MULTI-AGENT INTELLIGENCE",
-    gradient: "linear-gradient(135deg, #0f172a 0%, #020617 100%)",
     desc: "Multi-agent AI platform for market forecasting using Bayesian belief networks, real-time signal processing, and interactive Three.js graph visualization.",
     tags: ["LangGraph", "Claude 3.5", "ChromaDB", "Three.js"],
     githubUrl: "https://github.com/GoodnessFx/SHERLOCK",
@@ -201,7 +184,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "LockIn",
     category: "AI · MOBILE GROWTH & HABIT",
-    gradient: "linear-gradient(135deg, #0a1535 0%, #040810 100%)",
     desc: "AI-adaptive mobile performance and personal accountability app featuring dynamic curriculum pacing, habit streaks, and goal-tracking loops.",
     tags: ["React Native", "Expo", "OpenAI API", "Supabase"],
     githubUrl: "https://github.com/GoodnessFx/LockInWeb",
@@ -212,7 +194,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "AnyPay",
     category: "WEB3 · CROSS-BORDER PAYMENTS",
-    gradient: "linear-gradient(135deg, #2d1f08 0%, #120d04 100%)",
     desc: "Universal value routing concept bridging fiat currency, crypto tokens, airtime credits, and mobile money for frictionless cross-border payments.",
     tags: ["React", "Solidity", "Escrow", "Offline-First"],
     githubUrl: "https://github.com/GoodnessFx/AnyPay",
@@ -224,7 +205,6 @@ export const additionalMainProjects: Project[] = [
   {
     name: "UpNext",
     category: "WEB3 · TOKENIZED TALENT",
-    gradient: "linear-gradient(135deg, #1a0d35 0%, #0a0618 100%)",
     desc: "Tokenized talent investment platform engineered around revenue-sharing ERC-721 contracts and AI-assisted performance scoring.",
     tags: ["Solidity", "Polygon", "React", "AI Scoring"],
     githubUrl: "https://github.com/GoodnessFx/UpNext",
@@ -246,7 +226,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "Grind",
     category: "WEB3 · BASE L2 · CAMPUS MARKETPLACE",
-    gradient: "linear-gradient(135deg, #0d2847 0%, #051324 100%)",
     desc: "On-chain escrow campus gig marketplace on Base L2, with cNGN payments and on-chain reputation via GrindScore and GrindDID smart contracts. Every gig completed builds an immutable work history — a verifiable on-chain resume for Nigerian university students.",
     tags: ["Solidity", "Base L2", "cNGN", "wagmi", "React", "TypeScript", "Supabase", "Foundry"],
     githubUrl: "https://github.com/GoodnessFx/Grind",
@@ -258,7 +237,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "Hamdan Integrated Services",
     category: "CLIENT · EXPORT TRADE",
-    gradient: "linear-gradient(135deg, #0b3b2f 0%, #07120e 100%)",
     desc: "Production website for an import/export trading company, built to convert organic search traffic into direct buyer inquiries. Clean information architecture, SEO-first structure, and a credibility-first layout.",
     tags: ["React", "Tailwind CSS", "SEO", "Vercel"],
     liveUrl: "http://www.hamdanexport.com/",
@@ -267,7 +245,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "Goodman & Goldsmith",
     category: "CLIENT · CORPORATE",
-    gradient: "linear-gradient(135deg, #3b2f24 0%, #15110d 100%)",
     desc: "Company website built and deployed end to end — React frontend through hosting and deployment. Clean brand presentation, professional layout, and production-ready delivery.",
     tags: ["React", "TypeScript", "Tailwind CSS", "Vercel"],
     githubUrl: "https://github.com/GoodnessFx/goodman",
@@ -277,7 +254,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "Vibe District",
     category: "E-COMMERCE · FASHION",
-    gradient: "linear-gradient(135deg, #3c1f2d 0%, #14080e 100%)",
     desc: "Premium streetwear e-commerce storefront — product showcase, streamlined ordering, and a strong branded shopping experience. Mobile-first, conversion-focused, built for real product movement.",
     tags: ["React", "TypeScript", "Vite", "Tailwind CSS"],
     githubUrl: "https://github.com/GoodnessFx/Vibe-District",
@@ -287,7 +263,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "TOBI",
     category: "AI · PERSONAL OPERATOR · PWA",
-    gradient: "linear-gradient(135deg, #2b1f3d 0%, #0f0a17 100%)",
     desc: "Personal AI assistant that connects to a user's work and personal life to remember context and actively assist day to day. Developer mode turns it into an in-context coding companion. Persistent memory across sessions, multi-tier LLM routing, and agentic tool-calling.",
     tags: ["React", "Vite", "Hono", "Supabase", "Claude API", "TypeScript"],
     githubUrl: "https://github.com/GoodnessFx/Tobi",
@@ -298,7 +273,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "GatePass",
     category: "WEB3 · NFT TICKETING",
-    gradient: "linear-gradient(135deg, #0d3d2e 0%, #091a14 100%)",
     desc: "Decentralized NFT ticketing system featuring on-chain access validation, wallet-based auth, and integrated Paystack fiat-to-ticket rails.",
     tags: ["Solidity", "ERC-721", "React", "Paystack", "WalletConnect"],
     githubUrl: "https://github.com/GoodnessFx/GatePass",
@@ -309,7 +283,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "TrustCore",
     category: "WEB3 · SMART CONTRACT ESCROW",
-    gradient: "linear-gradient(135deg, #4a1535 0%, #1a0a1a 100%)",
     desc: "Cross-industry multi-chain escrow protocol with zero-knowledge verification workflows and automated milestone dispute resolution.",
     tags: ["Solidity", "ZK", "React", "Supabase", "Hono"],
     githubUrl: "https://github.com/GoodnessFx/TrustCore",
@@ -319,7 +292,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "K9",
     category: "WEB3 · ON-CHAIN INTELLIGENCE",
-    gradient: "linear-gradient(135deg, #0d2040 0%, #060e1a 100%)",
     desc: "AI-powered on-chain intelligence platform for smart contract scanning, mempool rug-pull detection, and automated trading signal alerts.",
     tags: ["React", "Viem", "TanStack Query", "Framer Motion"],
     githubUrl: "https://github.com/GoodnessFx/K9",
@@ -330,7 +302,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "Jeshub International Ltd",
     category: "CLIENT · CORPORATE CONSULTING",
-    gradient: "linear-gradient(135deg, #3b1d5a 0%, #12081d 100%)",
     desc: "Corporate business website designed for institutional branding, transparent service communication, and polished responsive frontend.",
     tags: ["React", "Vite", "Tailwind CSS", "TanStack Start"],
     githubUrl: "https://github.com/GoodnessFx/Jeshub-International-Ltd",
@@ -340,7 +311,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "FastiDent Dental Website",
     category: "HEALTHCARE · CLINICAL PORTAL",
-    gradient: "linear-gradient(135deg, #0b4f6c 0%, #051c26 100%)",
     desc: "Modern clinic and healthcare portal with interactive appointment booking, procedure walkthroughs, and accessible responsive design.",
     tags: ["React", "Vite", "Tailwind CSS", "MUI"],
     githubUrl: "https://github.com/GoodnessFx/FastiDent-Dental-Website",
@@ -350,7 +320,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "Aura by Temi",
     category: "BEAUTY & WELLNESS · APPOINTMENT",
-    gradient: "linear-gradient(135deg, #b47a8f 0%, #321923 100%)",
     desc: "Luxury beauty brand website built for appointment booking, service catalogues, and WhatsApp conversion flow.",
     tags: ["React", "TypeScript", "Vite", "Tailwind CSS"],
     githubUrl: "https://github.com/GoodnessFx/Aura-by-Temi",
@@ -360,7 +329,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "Mercy's Kitchen",
     category: "CULINARY · CATERING PORTAL",
-    gradient: "linear-gradient(135deg, #6b3e26 0%, #20110a 100%)",
     desc: "Food ordering and catering portal featuring interactive digital menus, responsive mobile flow, and direct WhatsApp enquiry conversion.",
     tags: ["React", "TypeScript", "Vite", "Tailwind CSS"],
     githubUrl: "https://github.com/GoodnessFx/Mercy-s-Kitchen",
@@ -370,7 +338,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "OLakanmbe Stores POS",
     category: "ENTERPRISE · WHOLESALE POS",
-    gradient: "linear-gradient(135deg, #22292f 0%, #0d1217 100%)",
     desc: "Full wholesale and retail POS system for a multi-branch enterprise. Multi-role auth, tiered volume pricing engine, and cross-branch sales analytics.",
     tags: ["React", "Node.js", "Express", "PostgreSQL", "Multi-role Auth"],
     isPrivate: true,
@@ -379,7 +346,6 @@ export const secondaryProjects: Project[] = [
   {
     name: "Mr. Money",
     category: "AI · TRADING AUTOMATION",
-    gradient: "linear-gradient(135deg, #064e3b 0%, #022c22 100%)",
     desc: "Institutional-style AI trading execution engine using computer-use tooling for real-time chart pattern analysis and risk management.",
     tags: ["Claude API", "Playwright", "OANDA", "Bayesian Math"],
     githubUrl: "https://github.com/GoodnessFx/Mr-Money",
@@ -414,7 +380,6 @@ const githubRepo = (
 ): Project => ({
   name,
   category: "Open Source · Repo",
-  gradient: "linear-gradient(135deg, #1b2233 0%, #0b1020 100%)",
   desc: liveUrl
     ? "Public GitHub repository with a live deployment available for review."
     : "Public GitHub repository available for code review and implementation walkthroughs.",

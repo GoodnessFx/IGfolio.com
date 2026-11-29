@@ -1,386 +1,253 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, FileText } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowDown, ArrowUpRight, FileText } from "lucide-react";
+import { IGMark } from "./IGMark";
+import { Magnetic } from "./Magnetic";
+import { useTheme } from "../hooks/useTheme";
+import { gsap, scrollToElement } from "../lib/motion";
 
-// ── Animated counter ─────────────────────────────────────────────────────────
-function Counter({ target, suffix = "" }: { target: number; suffix?: string }) {
-  const [value, setValue] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const started = useRef(false);
+const WebGLHero = lazy(() => import("./WebGLHero").then((module) => ({ default: module.WebGLHero })));
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started.current) {
-          started.current = true;
-          const duration = 1600;
-          const start = performance.now();
-          const step = (now: number) => {
-            const pct = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - pct, 3);
-            setValue(Math.round(eased * target));
-            if (pct < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        }
-      },
-      { threshold: 0.6 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [target]);
+const stats = [
+  { value: 3, suffix: "+", label: "Years of experience" },
+  { value: 15, suffix: "+", label: "Projects shipped" },
+  { value: 8, suffix: "+", label: "Industries covered" },
+  { value: 3, suffix: "+", label: "EVM chains deployed" },
+];
 
-  return <span ref={ref}>{value}{suffix}</span>;
+const headline = [
+  ["I", "build", "software"],
+  ["people", "actually", "use."],
+];
+
+interface HeroProps {
+  introComplete: boolean;
 }
 
-function Stat({ value, suffix, label }: { value: number; suffix: string; label: string }) {
+function Counter({ target, suffix, active }: { target: number; suffix: string; active: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const [value, setValue] = useState(reduceMotion ? target : 0);
+  const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const started = useRef(false);
+  const frameRef = useRef(0);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setVisible(true);
+      },
+      { threshold: 0.55 },
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!active || !visible || started.current) return;
+    started.current = true;
+
+    if (reduceMotion) {
+      setValue(target);
+      return;
+    }
+
+    const start = performance.now();
+    const duration = 1500;
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(Math.round(eased * target));
+      if (progress < 1) frameRef.current = requestAnimationFrame(tick);
+    };
+    frameRef.current = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(frameRef.current);
+  }, [active, reduceMotion, target, visible]);
+
   return (
-    <div className="flex flex-col gap-1.5">
-      <span
-        className="font-space-grotesk font-bold text-white leading-none"
-        style={{ fontSize: "clamp(30px, 4vw, 52px)" }}
-      >
-        <Counter target={value} suffix={suffix} />
-      </span>
-      <span
-        className="text-[var(--text-dim)] font-dm-sans leading-tight"
-        style={{ fontSize: "11px", letterSpacing: "0.04em" }}
-      >
-        {label}
-      </span>
-    </div>
+    <span ref={ref} className={visible ? "is-visible" : ""}>
+      {value}
+      {suffix}
+    </span>
   );
 }
 
-// ── Hero ─────────────────────────────────────────────────────────────────────
-export function Hero() {
-  const { scrollY } = useScroll();
-  const scrollIndicatorOpacity = useTransform(scrollY, [0, 200], [1, 0]);
+export function Hero({ introComplete }: HeroProps) {
+  const reduceMotion = useReducedMotion();
+  const { theme } = useTheme();
+  const [webglEnabled, setWebglEnabled] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const markRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!introComplete) {
+      setWebglEnabled(false);
+      return;
+    }
+
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer = 0;
+    const updateWebgl = () => {
+      window.clearTimeout(timer);
+      if (!desktop.matches || reduced.matches) {
+        setWebglEnabled(false);
+        return;
+      }
+      timer = window.setTimeout(() => setWebglEnabled(true), 350);
+    };
+
+    updateWebgl();
+    desktop.addEventListener("change", updateWebgl);
+    reduced.addEventListener("change", updateWebgl);
+
+    return () => {
+      window.clearTimeout(timer);
+      desktop.removeEventListener("change", updateWebgl);
+      reduced.removeEventListener("change", updateWebgl);
+    };
+  }, [introComplete]);
+
+  useLayoutEffect(() => {
+    const hero = heroRef.current;
+    const grid = gridRef.current;
+    const mark = markRef.current;
+    if (!hero || !grid || !mark) return;
+
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      timeline
+        .to(grid, { scale: 0.955, opacity: 0.32, ease: "none" }, 0)
+        .to(mark, { yPercent: 14, ease: "none" }, 0);
+    });
+
+    return () => media.revert();
+  }, []);
 
   return (
-    <section
-      className="relative overflow-hidden bg-[var(--bg-primary)]"
-      style={{ paddingTop: "80px" }}
-    >
-      {/* ── Ambient glow — desktop only (doesn't matter on mobile) ── */}
-      <div
-        className="hidden md:block absolute inset-0 pointer-events-none"
-        aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(ellipse 50% 80% at 80% 50%, rgba(207,97,40,0.07) 0%, transparent 70%)",
-        }}
-      />
+    <section ref={heroRef} id="home" className="hero" aria-labelledby="hero-title">
+      <div className="ambient-bloom" aria-hidden="true" style={{ top: "6%", right: "-8%" }} />
 
-      {/* ─────────────────────────────────────────────────────────
-          MOBILE layout  — stacked vertically
-          DESKTOP layout — side-by-side grid
-      ───────────────────────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto px-6">
-
-        {/* ── DESKTOP: two-col grid ── */}
-        <div className="hidden md:grid md:grid-cols-[1fr_44%] md:gap-12 md:items-center md:min-h-[calc(100vh-80px)]">
-
-          {/* Left: text */}
-          <div className="py-16">
-            <TextContent />
-            <StatsRow />
-          </div>
-
-          {/* Right: photo */}
+      <div ref={gridRef} className="section-shell hero-grid">
+        <div className="hero-copy">
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 1.1, ease: [0.215, 0.61, 0.355, 1] }}
-            className="flex items-end self-end pb-0"
-            style={{ height: "calc(100vh - 80px)" }}
+            className="hero-kicker"
+            initial={{ opacity: 0, y: 12 }}
+            animate={introComplete ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: reduceMotion ? 0 : 0.65, delay: reduceMotion ? 0 : 0.08 }}
           >
-            <div
-              className="relative w-full rounded-2xl overflow-hidden"
-              style={{
-                height: "88%",
-                border: "1px solid rgba(255,255,255,0.08)",
-                boxShadow:
-                  "0 40px 100px rgba(0,0,0,0.60), 0 0 0 1px rgba(207,97,40,0.08), inset 0 1px 0 rgba(255,255,255,0.06)",
-              }}
-            >
-              <img
-                src="/images/ig.png"
-                alt="Goodness Iyamah"
-                className="w-full h-full object-cover object-top"
-                style={{ filter: "contrast(1.03) brightness(0.95)" }}
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(to top, rgba(26,24,22,0.75) 0%, rgba(26,24,22,0.08) 40%, transparent 65%)",
-                }}
-              />
-              <div
-                className="absolute inset-x-0 top-0 h-px"
-                style={{
-                  background:
-                    "linear-gradient(90deg, transparent 0%, rgba(207,97,40,0.55) 38%, rgba(240,160,112,0.75) 62%, transparent 100%)",
-                }}
-              />
-              <div
-                className="absolute top-4 right-4 flex items-center gap-2 px-3 py-1.5 rounded-full"
-                style={{
-                  background: "rgba(26,24,22,0.80)",
-                  backdropFilter: "blur(14px)",
-                  border: "1px solid rgba(255,255,255,0.09)",
-                }}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                <span
-                  className="text-[var(--text-secondary)] font-dm-sans"
-                  style={{ fontSize: "9px", letterSpacing: "0.12em", textTransform: "uppercase" }}
-                >
-                  Available for work
-                </span>
-              </div>
-              <div
-                className="absolute bottom-0 inset-x-0 px-5 py-4"
-                style={{
-                  background: "rgba(22,21,19,0.88)",
-                  backdropFilter: "blur(18px)",
-                  borderTop: "1px solid rgba(255,255,255,0.06)",
-                }}
-              >
-                <p className="font-space-grotesk font-bold text-white text-[15px] tracking-tight">
-                  Goodness Iyamah
-                </p>
-                <div className="flex items-center gap-2 mt-1.5">
-                  <span className="h-px w-5 bg-[var(--accent)] opacity-80" />
-                  <span
-                    className="text-[var(--text-secondary)] font-dm-sans"
-                    style={{ fontSize: "10px", letterSpacing: "0.10em", textTransform: "uppercase" }}
-                  >
-                    Software Engineer
-                  </span>
-                </div>
-              </div>
-            </div>
+            <span className="availability-dot" aria-hidden="true" />
+            <span className="text-[var(--text-primary)]">Available for work</span>
+            <span aria-hidden="true">/</span>
+            <span>Software Engineer</span>
+            <span aria-hidden="true">/</span>
+            <span>Web3 &amp; Full Stack</span>
           </motion.div>
+
+          <h1 id="hero-title" className="display-title" aria-label="I build software people actually use.">
+            {headline.map((line, lineIndex) => (
+              <span className="hero-line" key={line.join("-")} aria-hidden="true">
+                {line.map((word, wordIndex) => (
+                  <motion.span
+                    className="hero-word"
+                    key={word}
+                    initial={{ opacity: 0, y: "108%", filter: "blur(12px)" }}
+                    animate={
+                      introComplete
+                        ? { opacity: 1, y: "0%", filter: "blur(0px)" }
+                        : { opacity: 0, y: "108%", filter: "blur(12px)" }
+                    }
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.9,
+                      delay: reduceMotion ? 0 : 0.16 + lineIndex * 0.16 + wordIndex * 0.075,
+                      ease: [0.2, 0.75, 0.2, 1],
+                    }}
+                  >
+                    {word}
+                    {wordIndex < line.length - 1 ? "\u00a0" : ""}
+                  </motion.span>
+                ))}
+              </span>
+            ))}
+          </h1>
+
+          <motion.p
+            className="body-copy hero-subtitle"
+            initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
+            animate={introComplete ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 18, filter: "blur(8px)" }}
+            transition={{ duration: reduceMotion ? 0 : 0.75, delay: reduceMotion ? 0 : 0.62 }}
+          >
+            Websites, apps, SaaS products, and smart contracts, built clean, shipped fast, and designed to work for real people.
+          </motion.p>
+
+          <motion.div
+            className="hero-actions"
+            initial={{ opacity: 0, y: 16 }}
+            animate={introComplete ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: reduceMotion ? 0 : 0.65, delay: reduceMotion ? 0 : 0.76 }}
+          >
+            <Magnetic>
+              <button type="button" className="button-primary" onClick={() => scrollToElement("#projects")}>
+                View Work
+                <ArrowUpRight size={16} />
+              </button>
+            </Magnetic>
+            <Magnetic>
+              <a className="button-ghost" href="/resume.pdf" target="_blank" rel="noopener noreferrer">
+                <FileText size={15} />
+                View Résumé
+              </a>
+            </Magnetic>
+          </motion.div>
+
+          <div className="stats-grid" aria-label="Career statistics">
+            {stats.map((stat) => (
+              <div className="stat" key={stat.label}>
+                <span className="stat-number">
+                  <Counter target={stat.value} suffix={stat.suffix} active={introComplete} />
+                </span>
+                <span className="stat-label">{stat.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* ── MOBILE: stacked layout ── */}
-        <div className="md:hidden flex flex-col gap-8 pt-8 pb-16">
-
-          {/* Photo first on mobile — contained, no bleed */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
-            className="w-full"
-          >
-            {/* Fixed-height container so photo doesn't go full screen */}
-            <div
-              className="relative rounded-2xl overflow-hidden"
-              style={{
-                height: "52vh",
-                border: "1px solid rgba(255,255,255,0.08)",
-                boxShadow: "0 20px 60px rgba(0,0,0,0.50), inset 0 1px 0 rgba(255,255,255,0.05)",
-              }}
-            >
-              <img
-                src="/images/ig.png"
-                alt="Goodness Iyamah"
-                className="w-full h-full object-cover object-top"
-                style={{ filter: "contrast(1.03) brightness(0.95)" }}
-              />
-              {/* Bottom vignette */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(to top, rgba(26,24,22,0.72) 0%, rgba(26,24,22,0.05) 40%, transparent 62%)",
-                }}
-              />
-              {/* Top sheen */}
-              <div
-                className="absolute inset-x-0 top-0 h-px"
-                style={{
-                  background:
-                    "linear-gradient(90deg, transparent 0%, rgba(207,97,40,0.55) 40%, rgba(240,160,112,0.75) 60%, transparent 100%)",
-                }}
-              />
-              {/* Badge */}
-              <div
-                className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full"
-                style={{
-                  background: "rgba(26,24,22,0.82)",
-                  backdropFilter: "blur(12px)",
-                  border: "1px solid rgba(255,255,255,0.09)",
-                }}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                <span
-                  className="text-[var(--text-secondary)] font-dm-sans"
-                  style={{ fontSize: "8px", letterSpacing: "0.10em", textTransform: "uppercase" }}
-                >
-                  Available for work
-                </span>
-              </div>
-              {/* Name card */}
-              <div
-                className="absolute bottom-0 inset-x-0 px-4 py-3"
-                style={{
-                  background: "rgba(22,21,19,0.88)",
-                  backdropFilter: "blur(16px)",
-                  borderTop: "1px solid rgba(255,255,255,0.06)",
-                }}
-              >
-                <p className="font-space-grotesk font-bold text-white text-[13px] tracking-tight">
-                  Goodness Iyamah
-                </p>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="h-px w-4 bg-[var(--accent)] opacity-80" />
-                  <span
-                    className="text-[var(--text-secondary)] font-dm-sans"
-                    style={{ fontSize: "9px", letterSpacing: "0.10em", textTransform: "uppercase" }}
-                  >
-                    Software Engineer
-                  </span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Text below photo on mobile */}
-          <div>
-            <TextContent />
-            <StatsRow />
+        <div ref={markRef} className="hero-mark" aria-hidden="true">
+          <div className="hero-mark-fallback">
+            <IGMark />
+          </div>
+          {webglEnabled && (
+            <Suspense fallback={null}>
+              <WebGLHero theme={theme} />
+            </Suspense>
+          )}
+          <div className="hero-mark-caption">
+            <span>IG / Creative engineering</span>
+            <span>01 — 05</span>
           </div>
         </div>
       </div>
 
-      {/* ── Scroll indicator ── */}
-      <motion.button
-        style={{ opacity: scrollIndicatorOpacity }}
-        animate={{ y: [0, 6, 0] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[var(--text-dim)] hover:text-[var(--accent)] transition-colors"
-        onClick={() =>
-          document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })
-        }
-        aria-label="Scroll down"
-      >
-        <span
-          className="font-dm-sans"
-          style={{ fontSize: "9px", letterSpacing: "0.18em", textTransform: "uppercase" }}
-        >
-          Scroll
-        </span>
-        <ArrowDown size={14} />
-      </motion.button>
+      <button type="button" className="scroll-cue" onClick={() => scrollToElement("#projects")}>
+        Scroll to explore
+        <ArrowDown size={13} />
+      </button>
     </section>
-  );
-}
-
-// ── Text block (shared) ───────────────────────────────────────────────────────
-function TextContent() {
-  return (
-    <>
-      {/* Role line */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="flex items-center gap-3 mb-7"
-      >
-        <span className="w-5 h-px bg-[var(--accent)]" />
-        <span
-          className="text-[var(--accent)] font-dm-sans font-medium"
-          style={{ fontSize: "11px", letterSpacing: "0.14em", textTransform: "uppercase" }}
-        >
-          Software Engineer
-        </span>
-        <span className="text-[var(--text-dim)]" style={{ fontSize: "11px" }}>·</span>
-        <span
-          className="text-[var(--text-dim)] font-dm-sans"
-          style={{ fontSize: "11px", letterSpacing: "0.12em", textTransform: "uppercase" }}
-        >
-          Web3 &amp; Full Stack
-        </span>
-      </motion.div>
-
-      {/* Headline */}
-      <motion.h1
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.12, duration: 0.75, ease: [0.215, 0.61, 0.355, 1] }}
-        className="font-space-grotesk font-bold text-white mb-6"
-        style={{
-          fontSize: "clamp(38px, 6.5vw, 80px)",
-          lineHeight: "1.06",
-          letterSpacing: "-0.025em",
-        }}
-      >
-        I build software<br />
-        <span style={{ color: "var(--accent)" }}>people actually use.</span>
-      </motion.h1>
-
-      {/* Sub-headline */}
-      <motion.p
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.26, duration: 0.6 }}
-        className="font-dm-sans text-[var(--text-secondary)] mb-10"
-        style={{ fontSize: "clamp(14px, 1.8vw, 17px)", lineHeight: "1.72", maxWidth: "480px" }}
-      >
-        Websites, apps, SaaS products, and smart contracts,
-        built clean, shipped fast, and designed to work for real people.
-      </motion.p>
-
-      {/* CTAs */}
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.40, duration: 0.55 }}
-        className="flex flex-wrap gap-3 mb-12"
-      >
-        <button
-          onClick={() =>
-            document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })
-          }
-          className="btn-primary"
-        >
-          View Work
-          <ArrowDown size={15} />
-        </button>
-
-        <a
-          href="/resume.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-ghost"
-        >
-          <FileText size={15} />
-          View Résumé
-        </a>
-      </motion.div>
-    </>
-  );
-}
-
-// ── Stats row (shared) ────────────────────────────────────────────────────────
-function StatsRow() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.54, duration: 0.55 }}
-      className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8"
-      style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}
-    >
-      <Stat value={3}  suffix="+" label="Years of experience" />
-      <Stat value={15} suffix="+" label="Projects shipped"    />
-      <Stat value={8}  suffix="+" label="Industries covered"  />
-      <Stat value={3}  suffix="+" label="EVM chains deployed" />
-    </motion.div>
   );
 }

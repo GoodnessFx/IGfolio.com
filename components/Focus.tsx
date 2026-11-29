@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { ScrollScene } from "./ScrollScene";
 
 interface FocusTab {
   id: string;
@@ -103,107 +105,86 @@ const tabs: FocusTab[] = [
 
 export function Focus() {
   const [active, setActive] = useState(tabs[0].id);
-  const current = tabs.find((t) => t.id === active)!;
+  const current = tabs.find((tab) => tab.id === active) ?? tabs[0];
 
   return (
-    <section id="focus" className="py-28 bg-[var(--bg-primary)]">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16">
-          <div>
-            <span className="section-label">Choose the build</span>
-            <h2
-              className="font-space-grotesk font-bold text-white leading-[1.1]"
-              style={{ fontSize: "clamp(36px, 5vw, 64px)" }}
-            >
-              See the focus.
-            </h2>
+    <section id="focus" className="section-pad" aria-labelledby="focus-title">
+      <div className="section-shell">
+        <ScrollScene>
+          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <div>
+              <span className="section-label">Choose the build</span>
+              <h2 id="focus-title" className="section-title">
+                See the focus.
+              </h2>
+            </div>
+            <p className="body-copy max-w-sm md:text-right">
+              Quick view of how I approach different project types.
+            </p>
           </div>
-          <p className="text-[var(--text-secondary)] font-dm-sans text-[15px] max-w-xs md:text-right leading-relaxed">
-            Quick view of how I approach different project types.
-          </p>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-3 lg:gap-6">
-          {/* Tab list */}
-          <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible no-scrollbar">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActive(tab.id)}
-                className={`group relative text-left px-5 py-4 rounded-xl border transition-all duration-300 whitespace-nowrap lg:whitespace-normal flex-shrink-0 lg:flex-shrink ${
-                  active === tab.id
-                    ? "border-[var(--accent-border)] bg-[rgba(207,97,40,0.06)]"
-                    : "border-[rgba(255,255,255,0.05)] bg-transparent hover:border-[rgba(255,255,255,0.10)]"
-                }`}
-              >
-                <span
-                  className={`block font-space-grotesk font-semibold text-sm transition-colors duration-200 ${
-                    active === tab.id
-                      ? "text-white"
-                      : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
-                  }`}
+          <div className="focus-layout">
+            <div className="focus-tabs" role="tablist" aria-label="Project focus areas" aria-orientation="vertical">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  id={`focus-tab-${tab.id}`}
+                  aria-selected={active === tab.id}
+                  aria-controls={`focus-panel-${tab.id}`}
+                  tabIndex={active === tab.id ? 0 : -1}
+                  className="focus-tab"
+                  onClick={() => setActive(tab.id)}
+                  onKeyDown={(event) => {
+                    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+                    event.preventDefault();
+
+                    const currentIndex = tabs.findIndex((item) => item.id === active);
+                    const nextIndex = event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? tabs.length - 1
+                        : (currentIndex + (event.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length;
+                    const nextTab = tabs[nextIndex];
+                    setActive(nextTab.id);
+                    document.getElementById(`focus-tab-${nextTab.id}`)?.focus();
+                  }}
                 >
-                  {tab.label}
-                </span>
-                {active === tab.id && (
-                  <motion.div
-                    layoutId="tab-indicator"
-                    className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-xl bg-[var(--accent)]"
-                    transition={{ type: "spring", stiffness: 380, damping: 36 }}
-                  />
-                )}
-              </button>
-            ))}
-          </div>
+                  <span className="font-display text-sm font-medium">{tab.label}</span>
+                  <ArrowUpRight size={14} className="opacity-50" />
+                </button>
+              ))}
+            </div>
 
-          {/* Tab panel */}
-          <div className="relative min-h-[340px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.id}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                className="glass-card rounded-2xl p-8 lg:p-10 h-full"
+                id={`focus-panel-${current.id}`}
+                role="tabpanel"
+                aria-labelledby={`focus-tab-${current.id}`}
+                initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -12, filter: "blur(6px)" }}
+                transition={{ duration: 0.38, ease: [0.2, 0.75, 0.2, 1] }}
+                className="liquid-glass focus-panel"
               >
                 <span className="section-label">{current.category}</span>
+                <h3 className="card-title max-w-2xl">{current.headline}</h3>
+                <p className="body-copy mt-5 max-w-2xl text-[15px]">{current.description}</p>
 
-                <h3
-                  className="font-space-grotesk font-bold text-white mb-4 leading-[1.15]"
-                  style={{ fontSize: "clamp(24px, 3.5vw, 42px)" }}
-                >
-                  {current.headline}
-                </h3>
-
-                <p className="text-[var(--text-secondary)] font-dm-sans text-[15px] leading-relaxed mb-10 max-w-xl">
-                  {current.description}
-                </p>
-
-                {/* Feature cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {current.features.map((f) => (
-                    <motion.div
-                      key={f.title}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.35, delay: 0.1 }}
-                      className="bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.06)] rounded-xl p-5 hover:border-[var(--accent-border)] transition-colors duration-300"
-                    >
-                      <p className="font-space-grotesk font-semibold text-white text-sm mb-2">
-                        {f.title}
-                      </p>
-                      <p className="text-[var(--text-secondary)] text-[13px] leading-relaxed font-dm-sans">
-                        {f.desc}
-                      </p>
-                    </motion.div>
+                <div className="focus-features">
+                  {current.features.map((feature) => (
+                    <div className="focus-feature" key={feature.title}>
+                      <h4>{feature.title}</h4>
+                      <p>{feature.desc}</p>
+                    </div>
                   ))}
                 </div>
               </motion.div>
             </AnimatePresence>
           </div>
-        </div>
+        </ScrollScene>
       </div>
     </section>
   );

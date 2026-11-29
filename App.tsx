@@ -1,95 +1,102 @@
-import { useState, useEffect, useRef } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
-
-import Splash      from "./components/Splash";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { AnimatePresence, MotionConfig } from "framer-motion";
+import Splash from "./components/Splash";
 import { Navigation } from "./components/Navigation";
-import { Hero }    from "./components/Hero";
-import { Focus }   from "./components/Focus";
+import { Hero } from "./components/Hero";
+import { Focus } from "./components/Focus";
 import { Projects } from "./components/Projects";
 import { Process } from "./components/Process";
 import { Services } from "./components/Services";
-import { About }   from "./components/About";
+import { About } from "./components/About";
 import { Contact } from "./components/Contact";
-import { Footer }  from "./components/Footer";
+import { Footer } from "./components/Footer";
+import { CustomCursor } from "./components/CustomCursor";
+import { ScrollTrigger, useSmoothScroll } from "./lib/motion";
 
-// ── Cursor glow blob ─────────────────────────────────────────────────────────
-function CursorGlow() {
-  const rawX = useMotionValue(-200);
-  const rawY = useMotionValue(-200);
-  const x = useSpring(rawX, { stiffness: 80, damping: 22, mass: 0.6 });
-  const y = useSpring(rawY, { stiffness: 80, damping: 22, mass: 0.6 });
-  const visible = useRef(false);
+const SPLASH_KEY = "ig-splash-seen";
 
-  useEffect(() => {
-    // Only render on non-touch devices
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+function shouldShowSplash() {
+  try {
+    return sessionStorage.getItem(SPLASH_KEY) !== "true";
+  } catch {
+    return true;
+  }
+}
 
-    const onMove = (e: MouseEvent) => {
-      if (!visible.current) visible.current = true;
-      rawX.set(e.clientX - 200);
-      rawY.set(e.clientY - 200);
-    };
-    window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
-  }, [rawX, rawY]);
-
+function LiquidFilters() {
   return (
-    <motion.div
-      style={{ x, y }}
-      className="pointer-events-none fixed z-[1] top-0 left-0 w-[400px] h-[400px] rounded-full"
-      aria-hidden="true"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 1.5, duration: 1 }}
-    >
-      <div
-        className="w-full h-full rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(207,97,40,0.06) 0%, rgba(207,97,40,0.02) 50%, transparent 72%)",
-          filter: "blur(2px)",
-        }}
-      />
-    </motion.div>
+    <svg width="0" height="0" className="absolute" aria-hidden="true">
+      <defs>
+        <filter id="liquid-ripple" x="-12%" y="-12%" width="124%" height="124%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.012 0.018"
+            numOctaves="2"
+            seed="8"
+            result="liquid-noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="liquid-noise"
+            scale="7"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
   );
 }
 
-// ── App ───────────────────────────────────────────────────────────────────────
 export default function App() {
-  const [loading, setLoading] = useState(true);
+  const [showSplash, setShowSplash] = useState(shouldShowSplash);
+  const [introComplete, setIntroComplete] = useState(!showSplash);
+  const siteRef = useRef<HTMLDivElement>(null);
+  useSmoothScroll(!showSplash);
+
+  const revealHero = useCallback(() => setIntroComplete(true), []);
+
+  const completeSplash = useCallback(() => {
+    try {
+      sessionStorage.setItem(SPLASH_KEY, "true");
+    } catch {
+      // Session storage can be unavailable in privacy-restricted contexts.
+    }
+    setIntroComplete(true);
+    setShowSplash(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => ScrollTrigger.refresh()));
+  }, []);
+
+  useLayoutEffect(() => {
+    if (siteRef.current) siteRef.current.inert = showSplash;
+  }, [showSplash]);
 
   return (
-    <>
-      <AnimatePresence mode="wait">
-        {loading && <Splash onComplete={() => setLoading(false)} />}
+    <MotionConfig reducedMotion="user">
+      <div ref={siteRef} className="site-shell">
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <LiquidFilters />
+        <div className="ambient-grain" aria-hidden="true" />
+        <Navigation />
+
+        <main id="main-content">
+          <Hero introComplete={introComplete} />
+          <Focus />
+          <Projects />
+          <Process />
+          <Services />
+          <About />
+          <Contact />
+        </main>
+
+        <Footer />
+      </div>
+
+      {!showSplash && <CustomCursor />}
+
+      <AnimatePresence>
+        {showSplash && <Splash onComplete={completeSplash} onReveal={revealHero} />}
       </AnimatePresence>
-
-      {!loading && (
-        <div className="relative min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-x-hidden">
-          {/* Noise texture */}
-          <div className="bg-noise" aria-hidden="true" />
-
-          {/* Cursor glow */}
-          <CursorGlow />
-
-          {/* Navigation */}
-          <Navigation />
-
-          {/* Sections */}
-          <main>
-            <Hero />
-            <Focus />
-            <Projects />
-            <Process />
-            <Services />
-            <About />
-            <Contact />
-          </main>
-
-          <Footer />
-        </div>
-      )}
-    </>
+    </MotionConfig>
   );
 }

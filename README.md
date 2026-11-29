@@ -20,5 +20,18 @@ A deep dive into my core attributes and technical strengths, presented through a
 ### **Contact & Collaboration**
 A seamless way to connect for inquiries, collaborations, or technical consultations. My contact form is optimized for a smooth user experience, ensuring direct communication without any interruptions.
 
+## Tune the light
+
+All interface colors live in CSS variables at the top of `index.css`.
+
+- `--rim-intensity`: overall strength of the liquid-glass edge highlight (`1` is default).
+- `--rim-strong`: brightest corner, cursor ring, and small specular highlights.
+- `--glow` / `--glow-strong`: ambient bloom and outer card glow.
+- `--grain-opacity`: film-grain visibility; keep it subtle.
+- WebGL: adjust the `rim` and `bloom` calculations in `components/WebGLHero.tsx`.
+- Splash: adjust the video source and GSAP timing in `components/Splash.tsx`; the SVG rim-light animation is the loading/error fallback.
+
+Start with small changes, then check both themes and mobile. Reduced-motion mode intentionally removes animated light effects.
+
 ---
 © 2026 Goodness Iyamah. All rights reserved.
